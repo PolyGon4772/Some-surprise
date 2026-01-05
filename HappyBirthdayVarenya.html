@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Varenya</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#d4af37;
+  --soft:#f4e4c1;
+}
+
+/* General resets */
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+body{
+  font-family: 'Roboto', sans-serif;
+  background:#000;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* Canvas background */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* Sections */
+section{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:80px 20px;
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s ease;
+}
+section.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.container{
+  max-width:900px;
+  width:100%;
+}
+
+/* Titles */
+h1,h2{
+  font-family: 'Sacramento', cursive;
+  background:linear-gradient(90deg,var(--gold),var(--soft),var(--gold));
+  background-size:200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation: shimmer 8s infinite, float 6s ease-in-out infinite;
+  margin-bottom:20px;
+}
+h1{font-size:5rem; letter-spacing:6px;}
+h2{font-size:3.5rem; letter-spacing:2px;}
+h1:hover,h2:hover{
+  transform:scale(1.05);
+  transition:0.5s ease;
+}
+.subtitle{
+  color:#aaa;
+  font-size:1.4rem;
+}
+
+/* Animations */
+@keyframes shimmer{
+  0%{background-position:0%}
+  50%{background-position:100%}
+  100%{background-position:0%}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+
+/* Cards */
+.card{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(212,175,55,0.3);
+  border-radius:26px;
+  padding:55px;
+  margin:20px;
+  position:relative;
+  overflow:hidden;
+}
+.card::after{
+  content:"✨";
+  position:absolute;
+  top:-10px;
+  right:-10px;
+  font-size:2rem;
+  opacity:0.1;
+  animation: sparkle 3s linear infinite;
+}
+@keyframes sparkle{
+  0%,100%{transform:rotate(0deg);}
+  50%{transform:rotate(180deg);}
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:25px;
+}
+.card-box{
+  padding:35px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.06);
+  cursor:pointer;
+  transition:.5s;
+  font-size:2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:auto;
+  position:relative;
+  overflow:hidden;
+}
+.card-box:hover{
+  transform:translateY(-6px) scale(1.05);
+}
+.card-box.revealed{
+  background:rgba(212,175,55,0.18);
+}
+
+/* Pixel pop animation */
+@keyframes pop{
+  0%{transform:scale(0);}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+
+/* Candles */
+.candles{
+  font-size:3.5rem;
+}
+.candle{
+  cursor:pointer;
+  display:inline-block;
+  margin:0 10px;
+  animation:candleFloat 4s ease-in-out infinite;
+  pointer-events:auto;
+}
+@keyframes candleFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+.candle.blown{
+  opacity:0.3;
+}
+
+/* Progress bar */
+.progress{
+  height:14px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+  margin:20px 0;
+}
+.progress span{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--gold),var(--soft));
+  transition:3s ease;
+}
+button{
+  background:linear-gradient(135deg,var(--gold),var(--soft));
+  border:none;
+  padding:18px 48px;
+  border-radius:40px;
+  font-size:1.2rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:.4s;
+  pointer-events:auto;
+}
+button:hover{
+  transform:translateY(-4px) scale(1.05);
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  top:-30px;
+  font-size:2rem;
+  animation: fall linear forwards;
+  pointer-events:none;
+}
+@keyframes fall{
+  to{
+    transform:translateY(120vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* Credits */
+#credits{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  opacity:0;
+  z-index:11;
+  transition:3s ease;
+  pointer-events:none;
+}
+#credits p{
+  color:#aaa;
+  line-height:2;
+  font-size:1.3rem;
+}
+
+/* Responsive tweaks */
+@media(max-width:600px){
+  h1{font-size:3.5rem;}
+  h2{font-size:2.5rem;}
+  .card{padding:35px;}
+  .card-box{font-size:1.7rem;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- Intro Section -->
+<section>
+  <div class="container">
+    <h1>Varenya</h1>
+    <div class="subtitle">A day to celebrate YOU ✨</div>
+  </div>
+</section>
+
+<!-- Heartfelt message -->
+<section>
+  <div class="container card">
+    <p style="color:var(--soft); line-height:2; font-size:1.2rem;">
+      Today is all about joy, laughter, and little magical moments.<br>
+      Take a deep breath, smile wide, and enjoy your day.<br>
+      Every memory you make today is a treasure to keep forever.
+    </p>
+  </div>
+</section>
+
+<!-- Candles -->
+<section id="candlesSection">
+  <div class="container card">
+    <p style="color:#aaa; font-size:1.2rem;">Blow the candles, one by one</p>
+    <div class="candles">
+      <span class="candle">🕯️</span>
+      <span class="candle">🕯️</span>
+      <span class="candle">🕯️</span>
+    </div>
+    <p id="candleText" style="margin-top:15px; color:var(--soft); font-size:1.1rem;"></p>
+  </div>
+</section>
+
+<!-- Gaming Secret Cards -->
+<section>
+  <div class="container card">
+    <p style="color:#aaa; font-size:1.2rem;">Click the secret cards 🎮</p>
+    <div class="cards">
+      <div class="card-box">🎁</div>
+      <div class="card-box">🎁</div>
+      <div class="card-box">🎁</div>
+      <div class="card-box">🎁</div>
+      <div class="card-box">🎁</div>
+    </div>
+  </div>
+</section>
+
+<!-- Progress section -->
+<section id="progressSection">
+  <div class="container card">
+    <p style="color:#aaa; font-size:1.2rem;">Another year, another milestone</p>
+    <div class="progress"><span id="bar"></span></div>
+    <button id="fill">Mark it complete</button>
+  </div>
+</section>
+
+<!-- Final celebration -->
+<section id="finalSection">
+  <div class="container card">
+    <h2>Happy Birthday 🎉</h2>
+    <p style="color:var(--soft); line-height:2; font-size:1.2rem;">
+      Another year older, another year brighter! 😄<br>
+      Laugh a lot, dance freely, and cherish every moment.<br>
+      Keep dreaming big and shining bright.<br>
+      Today is your day — celebrate YOU!
+    </p>
+  </div>
+</section>
+
+<!-- Credits -->
+<div id="credits">
+  <p>Made by Ajitesh Shirodkar and Deepashree Shirodkar</p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+
+  // Scroll reveal
+  const sections=document.querySelectorAll("section");
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting) entry.target.classList.add("show");
+    });
+  }, {threshold:0.2});
+  sections.forEach(sec=>observer.observe(sec));
+
+  // Candles click
+  const candleText=document.getElementById("candleText");
+  let blown=0;
+  document.querySelectorAll(".candle").forEach(c=>{
+    c.addEventListener("click", ()=>{
+      if(!c.classList.contains("blown")){
+        c.classList.add("blown");
+        c.textContent="💨";
+        blown++;
+        if(blown===3){
+          candleText.textContent="Nice and easy 😄";
+          confetti(35,100);
+          setTimeout(()=>document.getElementById("candlesSection").scrollIntoView({behavior:"smooth"}),1200);
+        }
+      }
+    });
+  });
+
+  // Gaming Secret Cards
+  const cardMessages = [
+    "🎮 Level Up Unlocked!",
+    "🕹️ New Quest Ahead",
+    "💎 Loot Found: Happiness",
+    "⚔️ Boss Battle Today!",
+    "🌟 Achievement Unlocked: Smile More"
+  ];
+  document.querySelectorAll(".card-box").forEach((c,i)=>{
+    c.addEventListener("click", ()=>{
+      if(!c.classList.contains("revealed")){
+        c.textContent = cardMessages[i];
+        c.classList.add("revealed");
+        c.style.animation = "pop 0.5s ease forwards";
+        createPixelEffect(c);
+      }
+    });
+  });
+
+  // Pixel pop effect function
+  function createPixelEffect(elem){
+    for(let i=0;i<20;i++){
+      const px=document.createElement("div");
+      px.style.position="absolute";
+      px.style.width="4px";
+      px.style.height="4px";
+      px.style.background=["#FFD700","#FFF","#FFA500","#F0E68C"][Math.floor(Math.random()*4)];
+      px.style.left=Math.random()*elem.offsetWidth+"px";
+      px.style.top=Math.random()*elem.offsetHeight+"px";
+      px.style.opacity=1;
+      elem.appendChild(px);
+      let anim = px.animate([
+        {transform:"translate(0,0)", opacity:1},
+        {transform:`translate(${Math.random()*40-20}px,${Math.random()*40-20}px)`, opacity:0}
+      ], {duration:600, easing:"ease-out"});
+      anim.onfinish = ()=>px.remove();
+    }
+  }
+
+  // Progress bar fill
+  const fillBtn=document.getElementById("fill");
+  const bar=document.getElementById("bar");
+  fillBtn.addEventListener("click", ()=>{
+    bar.style.width="100%";
+    confetti(50,80);
+    setTimeout(()=>document.getElementById("finalSection").scrollIntoView({behavior:"smooth"}),1500);
+    setTimeout(()=>document.getElementById("credits").style.opacity=1,2500);
+  });
+
+  // Confetti function
+  function confetti(n,delay){
+    for(let i=0;i<n;i++){
+      setTimeout(()=>{
+        let c=document.createElement("div");
+        c.className="confetti";
+        c.textContent=["🎉","✨","🎊","⭐"][Math.floor(Math.random()*4)];
+        c.style.left=Math.random()*100+"vw";
+        c.style.animationDuration=(3+Math.random()*3)+"s";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),6000);
+      }, i*delay);
+    }
+  }
+
+  // Background particles
+  const canvas=document.getElementById("bg");
+  const ctx=canvas.getContext("2d");
+  let w=canvas.width=window.innerWidth;
+  let h=canvas.height=window.innerHeight;
+  const particles=[];
+  for(let i=0;i<200;i++){
+    particles.push({
+      x:Math.random()*w,
+      y:Math.random()*h,
+      r:Math.random()*1.5+0.5,
+      v:Math.random()*0.4+0.1
+    });
+  }
+  function animateParticles(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle="rgba(255,255,255,0.4)";
+    particles.forEach(p=>{
+      p.y+=p.v;
+      if(p.y>h) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // Resize canvas
+  window.addEventListener("resize", ()=>{
+    w=canvas.width=window.innerWidth;
+    h=canvas.height=window.innerHeight;
+  });
+
+});
+</script>
+</body>
+</html>
